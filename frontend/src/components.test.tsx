@@ -183,9 +183,33 @@ describe("Drawers", () => {
     expect(screen.getByText(/Triage agent ran rank requests with built-in rules, done in 12 ms/)).toBeTruthy();
     for (const t of themes) { inTheme(t); await check(container); }
   });
-  it("handles a missing trace", () => {
-    render(<TraceDrawer trace={null} onClose={noop} />);
-    expect(screen.getByText(/appears here/)).toBeTruthy();
+  it("offers a sample dispatch instead of a dead end when there is no history", async () => {
+    const onSample = vi.fn();
+    const { container } = render(<TraceDrawer trace={null} history={[]} onSample={onSample} onClose={noop} />);
+    expect(screen.getByText(/No runs yet/)).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "Run a sample dispatch" }));
+    expect(onSample).toHaveBeenCalled();
+    await check(container);
+  });
+  it("shows the newest server history on a fresh load and lets the user pick another run", async () => {
+    const mk = (id: string, source: "dispatch" | "triage", summary: string, tool: string) => ({
+      run_id: id, source, at: "2026-12-08T09:30:00+00:00", mode: "deterministic", summary,
+      trace: [{ agent: "dispatch_agent", tool, latency_ms: 5, status: "ok" as const, mode: "fallback" as const }], events: [],
+    });
+    const history = [mk("RUN-2", "triage", "3 requests ranked", "rank_requests"), mk("RUN-1", "dispatch", "100 water to IDK", "plan_route")];
+    const { container } = render(<TraceDrawer trace={null} history={history} onClose={noop} />);
+    expect(screen.getAllByText("rank_requests").length).toBeGreaterThan(0);
+    const sel = screen.getByRole("combobox", { name: /Recent runs/ });
+    expect(within(sel).getAllByRole("option")).toHaveLength(2);
+    await userEvent.selectOptions(sel, "RUN-1");
+    expect(screen.getAllByText("plan_route").length).toBeGreaterThan(0);
+    await check(container);
+  });
+  it("prefers the live session run over history", () => {
+    const live = { source: "dispatch" as const, steps: triageResult.trace!, mode: "fallback", events: [] };
+    render(<TraceDrawer trace={live} history={[]} onClose={noop} />);
+    expect(screen.getByRole("table")).toBeTruthy();
+    expect(screen.queryByRole("combobox")).toBeNull();
   });
 });
 

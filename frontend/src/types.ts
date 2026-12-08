@@ -38,11 +38,16 @@ export interface ReliefState {
   drones?: Drone[];
   alerts?: Alert[];
   needs?: Need[];
+  trace_history?: TraceHistoryEntry[];
 }
 export interface AgentEvent { agent: string; message: string }
 export interface TraceStep {
   agent: string; tool: string; latency_ms: number; status: "ok" | "fallback" | "error";
   mode: "gemini" | "fallback"; tokens_in?: number; tokens_out?: number;
+}
+export interface TraceHistoryEntry {
+  run_id: string; source: "dispatch" | "triage" | "sitrep"; at: string; mode: string; fallback_reason?: string;
+  summary: string; trace: TraceStep[]; events: AgentEvent[];
 }
 export interface RequestResult {
   mode: string; events: AgentEvent[]; unmet: number; trace?: TraceStep[]; orders?: Order[];

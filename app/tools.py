@@ -3,6 +3,7 @@ State is in-memory and process-local. shortcut: single Cloud Run instance only; 
 import logging
 import math
 import os
+import secrets
 import threading
 import time
 from datetime import UTC, datetime
@@ -71,6 +72,7 @@ class State:
         self.overrides: dict[str, str] = {}
         self.closed: set[frozenset] = set()
         self.orders: list[dict[str, Any]] = []
+        self.trace_history: list[dict[str, Any]] = []  # newest first, bounded by TRACE_HISTORY_MAX
         self.order_seq = 0
         self.stock = _seed_stock()
         self.vehicles: dict[str, dict[str, Any]] = {k: {"type": v[0], "node": v[1], "cap": v[2], "status": "idle"} for k, v in VEHICLES.items()}
@@ -416,6 +418,22 @@ def _public(d: dict) -> dict:
     return out
 
 
+TRACE_HISTORY_MAX = 10
+
+
+def record_run(source: str, mode: str, summary: str, trace: list[dict], events: list[dict] | None = None,
+               fallback_reason: str | None = None) -> None:
+    """Keep the most recent run traces server side so the Swarm trace survives a page refresh."""
+    with LOCK:
+        entry: dict[str, Any] = {"run_id": f"RUN-{secrets.token_hex(4)}", "source": source,
+                                 "at": datetime.now(UTC).isoformat(timespec="seconds"), "mode": mode,
+                                 "summary": summary, "trace": list(trace), "events": list(events or [])}
+        if fallback_reason:
+            entry["fallback_reason"] = fallback_reason
+        STATE.trace_history.insert(0, entry)
+        del STATE.trace_history[TRACE_HISTORY_MAX:]
+
+
 def snapshot() -> dict:
     """Cheap consistent view for /api/state (no recomputation beyond the lazy clock)."""
     with LOCK:
@@ -437,6 +455,7 @@ def snapshot() -> dict:
             "alerts": list(s.alerts),
             "needs": [{"node": n, "item": i, "short_units": q, "reason": s.need_reasons.get((n, i), "")}
                       for (n, i), q in sorted(s.needs.items())],
+            "trace_history": [dict(t) for t in s.trace_history[:TRACE_HISTORY_MAX]],
             "sim_speed": {"sim_seconds_per_hour": SIM_SECONDS_PER_HOUR, "note": "1 simulated hour = this many real seconds"},
         }
 

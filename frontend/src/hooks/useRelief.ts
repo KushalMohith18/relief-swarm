@@ -25,7 +25,7 @@ export interface RunView {
 }
 const IDLE: RunView = { busy: false, stages: ["idle", "idle", "idle", "idle"], events: [], summary: null, mode: null, error: null, fresh: [] };
 
-export interface TraceView { source: "dispatch" | "triage"; steps: TraceStep[]; mode: string | null; events: AgentEvent[] }
+export interface TraceView { source: "dispatch" | "triage" | "sitrep"; steps: TraceStep[]; mode: string | null; events: AgentEvent[] }
 export interface TriageView { busy: boolean; result: TriageResult | null; error: string | null }
 const TRIAGE_IDLE: TriageView = { busy: false, result: null, error: null };
 

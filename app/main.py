@@ -408,6 +408,7 @@ async def relief(req: ReliefRequest, idempotency_key: Annotated[str | None, Head
               mode=mode, unmet=left)
         result = {"mode": mode, "events": events, "unmet": left, "trace": trace.as_list(), "orders": tools.orders_since(seq),
                   "fallback_reason": fallback_reason, "unmet_units": left, "unmet_reason": unmet_reason}
+        tools.record_run("dispatch", mode, f"{req.quantity} {req.item} to {req.destination}", trace.as_list(), events, fallback_reason)
         _idem_store(ik, digest, result)
         return result
 
@@ -426,6 +427,7 @@ async def triage_endpoint(body: TriageIn, idempotency_key: Annotated[str | None,
         decisions = await run_in_threadpool(triage.run, reqs, trace)
         audit("triage", n=len(reqs), served=sum(d["served"] for d in decisions), deferred=sum(d["deferred"] for d in decisions))
         result = {"decisions": decisions, "trace": trace.as_list(), "mode": "deterministic"}
+        tools.record_run("triage", "deterministic", f"{len(reqs)} requests ranked", trace.as_list())
         _idem_store(ik, digest, result)
         return result
 
@@ -460,6 +462,7 @@ async def sitrep_endpoint(lang: Literal["en", "ml", "hi"] = "en") -> JSONRespons
     if wait:
         audit("rate_limited", path="/api/sitrep")
         return _reject(429, "Too many requests; slow down.", {"Retry-After": str(wait)})
+    t_start = time.perf_counter()
     facts = await run_in_threadpool(sitrep.build_facts)
     key = sitrep.cache_key(facts, lang)
     cached = sitrep.cache_get(key)
@@ -480,6 +483,9 @@ async def sitrep_endpoint(lang: Literal["en", "ml", "hi"] = "en") -> JSONRespons
                       else "model reply rejected" if isinstance(exc, ValueError) else "model call failed")
     out = sitrep.envelope(body, facts, lang, used, mode, reason)
     sitrep.cache_put(key, out)
+    st = Trace()
+    st.add("Sitrep Agent", "write_sitrep", (time.perf_counter() - t_start) * 1000, "ok" if mode == "gemini" else "fallback", mode)
+    tools.record_run("sitrep", mode, f"Situation report ({lang})", st.as_list(), None, reason)
     audit("sitrep", lang=lang, mode=mode, cached=False)
     return JSONResponse(out)
 

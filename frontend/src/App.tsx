@@ -134,7 +134,11 @@ export default function App() {
       {drawer?.kind === "order" && order && (
         <OrderDrawer key={order.id} state={state} order={order} onClose={() => setDrawer(null)} onShow={() => { setFocusOrder(order.id); if (phone()) { setDrawer(null); setView("map"); } }} />
       )}
-      {drawer?.kind === "trace" && <TraceDrawer trace={r.trace} onClose={() => setDrawer(null)} />}
+      {drawer?.kind === "trace" && <TraceDrawer trace={r.trace} history={state.trace_history ?? []} busy={r.run.busy} onSample={() => {
+        const towns = Object.entries(state.nodes);
+        const pick = towns.find(([, n]) => n.risk === "severe" || n.risk === "high") ?? towns[0];
+        if (pick) void r.dispatch("water", 100, pick[0]);
+      }} onClose={() => setDrawer(null)} />}
 
       <div className="toast" role="status" aria-live="polite">{r.toast}</div>
       <Palette open={pal} onClose={() => setPal(false)} state={state} go={go} chooseItem={setItem} chooseTown={pickTown} scenarios={r.scenarios} scenario={scenario}

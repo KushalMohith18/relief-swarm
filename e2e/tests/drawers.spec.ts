@@ -26,7 +26,7 @@ test("swarm trace drawer lists agent steps", async ({ page, api }) => {
   await openApp(page, api);
   await page.getByRole("button", { name: "Swarm trace" }).first().click();
   const dlg = page.getByRole("dialog", { name: "Swarm trace" });
-  await expect(dlg).toContainText("Dispatch relief or run triage");
+  await expect(dlg).toContainText("Run a sample dispatch");
   await page.keyboard.press("Escape");
   await expect(dlg).toHaveCount(0);
   await dispatchOne(page);
