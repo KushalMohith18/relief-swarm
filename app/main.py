@@ -539,4 +539,5 @@ def index() -> FileResponse:
     return FileResponse(STATIC / "index.html")
 
 
-app.mount("/static", StaticFiles(directory=STATIC), name="static")
+if STATIC.is_dir():  # the UI bundle is built by the Docker image; API-only runs (CI) have no bundle
+    app.mount("/static", StaticFiles(directory=STATIC), name="static")
