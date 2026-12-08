@@ -1,0 +1,67 @@
+/* Briefing, offline banner, phone fixes */
+.offline { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 24px; background:var(--raised2); border-bottom:1px solid var(--line2); color:var(--t1); font-size:13px; }
+.offline .btn { margin-left:auto; }
+.brief-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.briefing { display:grid; gap:12px; align-content:start; }
+.briefing > header { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.brief-badge { display:inline-flex; align-items:center; gap:6px; height:24px; padding:0 8px; border:1px solid var(--line2); border-radius:6px; font-size:12px; }
+.brief-badge[data-mode="gemini"] { border-color:var(--accent); }
+.brief-head { font-size:16px; font-weight:500; margin:8px 0; overflow-wrap:anywhere; }
+.briefing h3 { font-size:13px; font-weight:500; color:var(--t2); margin:12px 0 4px; }
+.briefing ul { padding-left:18px; display:grid; gap:4px; overflow-wrap:anywhere; }
+.views button { min-height:40px; }
+.metric dt, .metric dd { overflow-wrap:anywhere; }
+.drill-note, .sit-text, .brand { min-width:0; overflow-wrap:anywhere; }
+@media (max-width: 640px) {
+  .trace-btn, .brief-btn { display:inline-flex; min-width:44px; padding:0 10px; }
+  .trace-btn .lbl, .brief-btn .lbl { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .top-r { gap:4px; min-width:0; }
+  .views { overflow-x:auto; } .views button { min-width:56px; flex:1 0 56px; padding:0 4px; }
+  .app[data-drawer] .home { padding-bottom:52vh; }
+  .drawer { max-height:50vh; }
+  .offline { padding:8px 12px; }
+  .seg button { min-width:44px; }
+}
+@media (max-width: 360px) {
+  .brand span:not(.mark) { font-size:14px; overflow:hidden; text-overflow:ellipsis; }
+  .sit-text { font-size:16px; line-height:24px; }
+}
+@media print {
+  .top, .views, .map-col, .drill, .sit, .offline, .toast, .skip, .brief-actions, .drawer { display:none !important; }
+  .home, .rail, main { display:block !important; }
+  body, .app, .panel { background:#fff !important; color:#000 !important; box-shadow:none !important; border:0 !important; }
+}
+.brand h1 { font-size:inherit; font-weight:inherit; margin:0; }
+.leg-map { grid-column:1 / -1; justify-self:start; }
+.skeleton { display:grid; gap:12px; padding:16px 24px; }
+.sk { border-radius:12px; background:var(--card); border:1px solid var(--line); animation:skp 1.6s ease-in-out infinite; }
+.sk-bar { height:72px; } .sk-map { height:320px; } .sk-panel { height:200px; }
+.sk-note { color:var(--t2); }
+@keyframes skp { 50% { opacity:.55; } }
+@media (pointer:coarse) {
+  .btn, .btn.sm, .icon-btn, .chips button, .seg button, .seg.sm button, .views button, .theme button, .metric-btn, .risk-seg button, .pop-link, summary { min-height:44px; }
+  .icon-btn, .theme button { min-width:44px; }
+}
+@media (max-width: 640px) {
+  .metrics { display:grid; grid-template-columns:1fr 1fr; overflow:visible; gap:8px 16px; }
+  .metric { flex:none; min-width:0; }
+}
+@media (prefers-reduced-motion: reduce) { .sk { animation:none; } }
+@media (max-width: 640px) {
+  .btn[aria-haspopup="true"] { min-width:44px; min-height:44px; }
+  .map-tools button, .urg button, .seg.sm.urg button, .link, .pop-link, select, .select { min-height:44px; min-width:44px; }
+  .select { min-width:0; }
+  .qty-row input[type=range] { min-height:44px; padding:12px 0; box-sizing:border-box; }
+  .map-tools { max-width:100%; }
+}
+
+@media (max-width: 640px) {
+  .top { flex-wrap:wrap; gap:4px 6px; }
+  .top-r { gap:4px; flex-wrap:wrap; }
+  .theme { gap:0; padding:2px; }
+  .theme button { width:44px; height:44px; }
+  .brand .mark { display:none; }
+}
+@media (max-width: 640px) {
+  button.link, summary { min-height:44px !important; display:inline-flex; align-items:center; }
+}

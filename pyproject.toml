@@ -1,0 +1,43 @@
+[project]
+name = "relief-swarm"
+version = "0.2.0"
+description = "PS 02: autonomous emergency response and supply chain swarm for Kerala floods"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 160
+target-version = "py311"
+extend-exclude = ["frontend", ".venv", "app/static"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
+ignore = ["S101"]  # assert is fine in tests
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "B"]
+"scripts/*" = ["S310"]  # smoke.py takes an operator-supplied http(s) URL
+
+[tool.mypy]
+python_version = "3.11"
+files = ["app"]
+ignore_missing_imports = true
+warn_unused_ignores = false
+check_untyped_defs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=app --cov-report=term-missing --cov-fail-under=90"
+
+[tool.coverage.run]
+source = ["app"]
+branch = false
+omit = ["app/static/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+
+[[tool.mypy.overrides]]
+module = "app.main"
+# NodeId/ItemName are runtime Literal[...] aliases built from data.py so validation and data cannot drift
+disable_error_code = ["valid-type"]
